@@ -260,6 +260,10 @@ was on the game servers. Raw results: `evals/results/2026-12-04/replay/`.
   tokens before the end, so every cache hit would re-read ~500 more tokens).
 - Chat is affected only when a conversation is edited far back: fewer checkpoints mean
   more of it is read again.
+- **In a real game:** a whole 6-Gemma season on the live server took 72.6 minutes with
+  2 checkpoints, against 74.3 before, with 74% of prompt tokens cached both times. With
+  6 characters everything already fitted in the cache, so the gain is for bigger casts.
+  Details in agent-playground's README; raw runs in `~/bench-archive/2026-12-03-playground/`.
 
 ### Adding or changing a model
 
