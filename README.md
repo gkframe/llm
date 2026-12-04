@@ -234,7 +234,10 @@ container with the options under test: `evals/replay.py` and the capture made wi
 seed cast, random-word replies at real reply lengths). Waves 20–50 were replayed (late camp,
 the immunity challenge and the secret huddles: 151 calls), with fixed 160-token replies.
 The figures per call are for waves 29–50 (132 calls), after the cache had warmed. Nobody
-was on the game servers. Raw results: `evals/results/2026-12-04/replay/`.
+was on the game servers. Raw results: `evals/results/2026-12-04/replay/`. `replay.py
+--serve ARGS` now starts from the live image and Gemma options (`Dockerfile`, `models.ini`,
+read by `evals/serverutil.py`) with ARGS on top, so `--serve ""` replays what is deployed;
+the runs above passed every option explicitly, as their `serve` fields show.
 
 | | 32 checkpoints (before) | 4 | **2 (now)** | 2, 3 slots | 2, 4 slots |
 | --- | --- | --- | --- | --- | --- |

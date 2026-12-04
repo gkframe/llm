@@ -16,6 +16,7 @@ import capture_playground  # noqa: E402
 import replay  # noqa: E402
 import run  # noqa: E402
 import score  # noqa: E402
+import serverutil  # noqa: E402
 
 
 class Tasks(unittest.TestCase):
@@ -164,6 +165,45 @@ class Replay(unittest.TestCase):
         self.assertEqual(s["cached_share_wide"], 0.25)
         self.assertEqual(s["write_tok_s_mean"], 18.0)
 
+    def test_serve_starts_from_the_live_settings(self):
+        args = replay.server_args(["--ctx-checkpoints", "32"])
+        live = serverutil.options(replay.MODEL)
+        self.assertEqual(args[:len(live)], live)
+        self.assertEqual(args[len(live):], ["--ctx-checkpoints", "32"])   # last one wins
+
+
+class ServerUtil(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def write(self, name, text):
+        path = os.path.join(self.tmp, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        return path
+
+    def test_options_merge_the_global_and_model_sections(self):
+        ini = self.write("models.ini", "; presets\nversion = 1\n\n[*]\nthreads = 4\n"
+                         "ctx-checkpoints = 2 ; a comment\n\n[m]\nmodel = /models/m.gguf\n"
+                         "threads = 2\n\n[other]\ntop-k = 9\n")
+        self.assertEqual(serverutil.options("m", ini),
+                         ["--threads", "2", "--ctx-checkpoints", "2", "--model", "/models/m.gguf"])
+        with self.assertRaises(SystemExit):
+            serverutil.options("missing", ini)
+
+    def test_image_is_the_dockerfiles_from_line(self):
+        path = self.write("Dockerfile", "# a comment\nFROM example/llama:b1\nCOPY a /a\n")
+        self.assertEqual(serverutil.image(path), "example/llama:b1")
+
+    def test_the_live_presets_parse(self):
+        args = serverutil.options("gemma-4-26b-a4b")
+        self.assertIn("--model", args)
+        self.assertIn("--ctx-checkpoints", args)
+        self.assertTrue(serverutil.image().startswith("ghcr.io/ggml-org/llama.cpp:"))
+
+
+class Capture(unittest.TestCase):
     def test_long_fake_fills_schema(self):
         schema = {"type": "object", "properties": {
             "private": {"type": "string"},

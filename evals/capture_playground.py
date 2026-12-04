@@ -74,6 +74,8 @@ def main(argv=None):
     sys.path.insert(0, PLAYGROUND_SRC)
     from playground import llm                      # noqa: E402
     from playground.server import Playground        # noqa: E402
+    if not hasattr(llm, "CALLER"):
+        sys.exit("capture_playground needs agent-playground with llm.CALLER (19f7c71 or later)")
 
     real_ask = llm.ask
     lock = threading.Lock()
@@ -84,10 +86,8 @@ def main(argv=None):
     threads: dict = {}
 
     def recorder(model, system, prompt, schema, effort="low", timeout=120):
-        # The caller is the engine's _call(self, p, ...): its step, day and actor.
-        caller = sys._getframe(1).f_locals
-        eng, p = caller.get("self"), caller.get("p")
-        day = getattr(eng, "day", None)
+        caller = llm.CALLER.get()        # set by the game: step, day and actor
+        day = caller.get("day")
         with lock:
             if count[0] >= args.calls or (args.game == "outlast-new"
                                            and (day or 0) > args.days):
@@ -110,8 +110,8 @@ def main(argv=None):
                                     timeout=timeout)
         record = {"n": n, "game": args.game, "seat": model,
                   "start": round(started, 3), "end": round(time.time() - t0, 3),
-                  "thread": thread, "step": getattr(eng, "_step", None), "day": day,
-                  "actor": getattr(p, "id", None),
+                  "thread": thread, "step": caller.get("step"), "day": day,
+                  "actor": caller.get("actor"),
                   "max_tokens": llm._reply_budget(schema),
                   "system": system, "prompt": prompt, "schema": schema}
         with lock:

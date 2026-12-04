@@ -7,7 +7,10 @@
                   [--measure-from W] [--serve "ARGS"] [--label TEXT]
         Replay the waves in order. Each wave's calls go through a gate of N at a time, as
         the playground's own gate does. --serve starts a throwaway container with Gemma
-        and these extra llama-server options first, and removes it after.
+        first, and removes it after: the live server's image and Gemma options (from the
+        Dockerfile and models.ini), with ARGS appended, which override them. So
+        --serve "" replays the live settings, and --serve "--ctx-checkpoints 32" the
+        setting before 2026-12-04.
 
 The capture comes from `capture_playground.py outlast-new ... --fake-long`. A wave is a
 run of calls that started before any of them finished: a batch the game sent at once.
@@ -18,13 +21,12 @@ the container's memory and the iGPU memory at the end.
 
 The live server must be idle and the playground paused: a run checks that nothing is
 loaded on the live server before each wave and stops if something is. Standard library
-only, plus the helpers in results/2026-11-26/speed/bench.py.
+only, plus serverutil.py.
 """
 import argparse
 import concurrent.futures
 import gzip
 import json
-import os
 import re
 import statistics
 import subprocess
@@ -32,19 +34,12 @@ import sys
 import time
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "results", "2026-11-26", "speed"))
-import bench  # noqa: E402  players, mem, unload, loaded
+import serverutil  # noqa: E402  (beside this file)
 
-IMAGE = "ghcr.io/ggml-org/llama.cpp:server-vulkan-b12602"
 CONTAINER = "llm-replay"
 PORT = 8851
-# What the router passes the Gemma child today (models.ini [*] and [gemma-4-26b-a4b]).
-MODELS = "/srv/llm/data/models"
-MODEL_FILE = "/models/gemma-4-26B_q4_0-it.gguf"
-GEMMA = ["--n-gpu-layers", "99",
-         "--flash-attn", "on", "--threads", "4", "--ctx-size", "65536",
-         "--temperature", "1.0", "--top-k", "64", "--top-p", "0.95"]
+MODEL = "gemma-4-26b-a4b"
+MODELS = "/srv/llm/data/models"   # mounted at /models, as in the live container
 
 
 def load(path):
@@ -70,7 +65,7 @@ def waves(records):
 
 def body(r, n_predict):
     """The playground's request (llm.py _run_local), with a fixed-length reply."""
-    return {"model": "gemma-4-26b-a4b",
+    return {"model": MODEL,
             "messages": [{"role": "system", "content": r["system"]},
                          {"role": "user", "content": r["prompt"]}],
             "chat_template_kwargs": {"enable_thinking": False},
@@ -78,16 +73,9 @@ def body(r, n_predict):
             "max_tokens": n_predict, "ignore_eos": True, "cache_prompt": True}
 
 
-def post(url, data, timeout=900):
-    req = urllib.request.Request(url, data=json.dumps(data).encode(),
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.load(resp)
-
-
 def one(url, r, n_predict, wave):
     t = time.time()
-    d = post(url + "/v1/chat/completions", body(r, n_predict))
+    d = serverutil.post("/v1/chat/completions", body(r, n_predict), base=url)
     tm = d.get("timings") or {}
     return {"wave": wave, "step": r.get("step"), "actor": r.get("actor"),
             "seconds": round(time.time() - t, 2),
@@ -122,13 +110,19 @@ def docker(*args, check=True):
     return subprocess.run(["docker", *args], check=check, capture_output=True, text=True)
 
 
-def serve(extra, models=MODELS, model_file=MODEL_FILE):
-    """Start the throwaway Gemma container and wait until it answers."""
+def server_args(extra):
+    """The live server's options for Gemma, then `extra`, which override them."""
+    return serverutil.options(MODEL) + list(extra)
+
+
+def serve(args, models=MODELS):
+    """Start the throwaway Gemma container with these llama-server options and wait
+    until it answers."""
     docker("rm", "-f", CONTAINER, check=False)
     docker("run", "-d", "--name", CONTAINER, "--cpus", "4", "--device", "/dev/dri",
            "--group-add", "993", "-v", f"{models}:/models:ro",
-           "-p", f"127.0.0.1:{PORT}:8080", IMAGE, "--host", "0.0.0.0", "--port", "8080",
-           "--model", model_file, *GEMMA, *extra)
+           "-p", f"127.0.0.1:{PORT}:8080", serverutil.image(),
+           "--host", "0.0.0.0", "--port", "8080", *args)
     url = f"http://127.0.0.1:{PORT}"
     for _ in range(300):
         try:
@@ -160,7 +154,7 @@ def container_report():
 def busy():
     """Why the iGPU isn't ours alone, or None: a model loaded on the live server, or
     another llama.cpp container (someone else's benchmark)."""
-    if bench.loaded():
+    if serverutil.loaded():
         return "a model is loaded on the live server"
     ps = docker("ps", "--format", "{{.Names}} {{.Image}}", check=False).stdout.split("\n")
     others = [line.split()[0] for line in ps
@@ -175,13 +169,15 @@ def run(args):
     if busy():
         raise SystemExit(busy() + ": wait, or unload it first")
     url = args.url
-    idle_mem = bench.mem()
-    if args.serve is not None:
-        url = serve(args.serve.split(), args.models, args.model_file)
+    idle_mem = serverutil.mem()
+    launched = server_args(args.serve.split()) if args.serve is not None else None
+    if launched is not None:
+        url = serve(launched, args.models)
     try:
-        post(url + "/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}],
-                                            "max_tokens": 1})
-        loaded_mem = bench.mem()
+        serverutil.post("/v1/chat/completions",
+                        {"messages": [{"role": "user", "content": "hi"}], "max_tokens": 1},
+                        base=url)
+        loaded_mem = serverutil.mem()
         rows, t0, stopped = [], time.time(), None
         for i, wave in chosen:
             stopped = busy()
@@ -197,7 +193,9 @@ def run(args):
             print(f"wave {i:3} {wave[0].get('step'):9} {len(wave):2} calls  "
                   f"{time.time() - t0:7.0f} s  {done} done", file=sys.stderr, flush=True)
         wall = round(time.time() - t0, 1)
-        report = {"label": args.label, "serve": args.serve, "gate": args.gate,
+        report = {"label": args.label, "serve": args.serve, "server_args": launched,
+                  "image": serverutil.image() if launched is not None else None,
+                  "gate": args.gate,
                   "n_predict": args.n_predict, "waves": args.waves,
                   "measure_from": args.measure_from, "wall_s": wall, "stopped": stopped,
                   "all": summarise(rows),
@@ -205,7 +203,7 @@ def run(args):
                   "by_step": {s: summarise([r for r in rows if r["step"] == s])
                               for s in dict.fromkeys(r["step"] for r in rows)},
                   "igpu_gb_loaded": round(loaded_mem - idle_mem, 2),
-                  "igpu_gb_end": round(bench.mem() - idle_mem, 2)}
+                  "igpu_gb_end": round(serverutil.mem() - idle_mem, 2)}
         if args.serve is not None:
             report.update(container_report())
         report["calls"] = rows
@@ -232,10 +230,10 @@ def main(argv=None):
     r.add_argument("--waves", default=":", help="python slice of waves, e.g. 20:51")
     r.add_argument("--measure-from", type=int, default=0,
                    help="waves before this one only warm the cache")
-    r.add_argument("--serve", help="start a Gemma container with these extra options")
+    r.add_argument("--serve", help="start a Gemma container with the live options plus "
+                   "these, which override them (\"\" for the live options alone)")
     r.add_argument("--label", default="")
     r.add_argument("--models", default=MODELS, help="--serve: host folder of model files")
-    r.add_argument("--model-file", default=MODEL_FILE, help="--serve: model, as mounted")
     args = ap.parse_args(argv)
     if args.cmd == "waves":
         n = 0
