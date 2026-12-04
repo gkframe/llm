@@ -153,6 +153,7 @@ there. Report page with side-by-side answers: https://claude.ai/artifact/WNMCuCg
   until the JSON broke, and it mixed up earlier games with the current one.
 - **Qwen3.6 Q4: optional.** Middle of the field on judged tasks, weakest but one on code,
   and it thinks longest. Nothing here needs it once Gemma leads.
+  Kept on 2026-12-03 by the user's choice.
 - **Qwen3.6 Q5: drop.** No better than Q4 on any measure, 9% slower and 28 GB loaded.
   Removed on 2026-12-03 by the user's choice; Flint kept.
 
