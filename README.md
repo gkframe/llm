@@ -159,8 +159,11 @@ there. Report page with side-by-side answers: https://claude.ai/artifact/WNMCuCg
 
 Limits: one judge and two samples per task, so category differences under about 0.3 are a
 tie. The blinding was imperfect: a few answers (Gemma's blurbs, the fact answers, Flint's
-broken journal) had been seen with model names while checking the run. The user's blind
-spot check on the report page is the check on the judge.
+broken journal) had been seen with model names while checking the run.
+
+**Closed (2026-12-03).** The user spot-checked 8 of the 15 blind items, and the eval and
+the comparison are closed. On chat the scores agreed. On creative and playground items
+they diverged by up to 1.7 points, so read those two columns as rough.
 
 **Gemma** (16:01–18:07):
 - **Coding.** It passed every test, including the hard tasks: a TTL cache, an expression
