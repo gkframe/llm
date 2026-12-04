@@ -41,7 +41,6 @@ script.
 | `qwen3.6-35b-a3b` | Qwen3.6 35B-A3B, unsloth UD-Q4_K_M | 20.6 GiB | 465 tok/s reading, 23.7 tok/s writing (llama-bench); through the server 22.7 tok/s, or 17 tok/s each with two requests at once; 12.8 s for a cold request from the page cache; ~23 GB of iGPU memory loaded (2026-11-21) |
 | `gemma-4-26b-a4b` | Gemma 4 26B-A4B-it, Google's QAT Q4_0 | 13.4 GiB | 574 tok/s reading, 28.2 tok/s writing (llama-bench); through the server 27.1 tok/s, or 20.3 tok/s each with two requests at once; 10.2 s for a cold request; ~17 GB of iGPU memory loaded (2026-11-26, [details](#gemma-and-qwen-q5-benchmark-2026-11-26)) |
 | `flint-40b-a2.5b` | Recursive Flint 40B-A2.5B, ggml-org Q4_K_M | 21.8 GiB | 466 tok/s reading, 28.3 tok/s writing (llama-bench); through the server 28.0 tok/s, or 22.8 tok/s each with two requests at once; 16.8 s for a cold request; ~24.5 GB of iGPU memory loaded (2026-11-26, [details](#flint-benchmark-2026-11-26)) |
-| `qwen3.6-35b-a3b-q5` (on trial) | Qwen3.6 35B-A3B, unsloth UD-Q5_K_M | 24.6 GiB | 441 tok/s reading, 21.8 tok/s writing (llama-bench); through the server 21.0 tok/s, or 15.0 tok/s each with two requests at once; 25.7 s for a cold request; ~28 GB of iGPU memory loaded (2026-11-26, [details](#gemma-and-qwen-q5-benchmark-2026-11-26)). No better than Q4 in the [quality eval](#answer-quality-2026-11-26); recommended for removal |
 
 All of them are mixture-of-experts models: large in total, but only 2.5–4B parameters work on
 each token, which is what makes them quick on this machine. Memory speed (dual-channel DDR5,
@@ -155,6 +154,7 @@ there. Report page with side-by-side answers: https://claude.ai/artifact/WNMCuCg
 - **Qwen3.6 Q4: optional.** Middle of the field on judged tasks, weakest but one on code,
   and it thinks longest. Nothing here needs it once Gemma leads.
 - **Qwen3.6 Q5: drop.** No better than Q4 on any measure, 9% slower and 28 GB loaded.
+  Removed on 2026-12-03 by the user's choice; Flint kept.
 
 Limits: one judge and two samples per task, so category differences under about 0.3 are a
 tie. The blinding was imperfect: a few answers (Gemma's blurbs, the fact answers, Flint's
@@ -229,8 +229,8 @@ and benchmark it against Qwen3.6 (Operations: Benchmark a model).
 
 | Candidate | Why | Trade-off |
 | --- | --- | --- |
+| Qwen3.6 35B-A3B at UD-Q5_K_M (24.6 GiB) | Tried 2026-11-26 and removed. Benchmark and quality eval above | No better than Q4_K_M on any measure: 9% slower writing, ~28 GB loaded |
 | Qwen3.6 35B-A3B, MTP variant (`unsloth/Qwen3.6-35B-A3B-MTP-GGUF`) | Tried 2026-11-22 and removed. One request at a time it wrote 22% faster (27.9 vs 22.9 tok/s; +32% on code, +6% on prose) with 2 draft tokens; 3 was slower | Agent-playground-style calls were 10% slower: long prompts, JSON schema replies (40–50% of drafts accepted), two at a time. It also read prompts 4–6% slower and gained nothing with two requests at once |
-| Qwen3.6 35B-A3B at UD-Q5_K_M (24.6 GiB) | Slightly better answers than Q4_K_M | About 15% slower, less memory headroom |
 | Qwen3.8 27B (dense, ~17 GB at Q4) | Called the strongest open model of its size in several roundups | About 4 tok/s here (dense models are bound by memory speed): batch jobs, not chat |
 | qwen3-coder 30B | Recommended for coding quality per GB | Coding only |
 
