@@ -263,7 +263,14 @@ was on the game servers. Raw results: `evals/results/2026-12-04/replay/`.
 - **In a real game:** a whole 6-Gemma season on the live server took 72.6 minutes with
   2 checkpoints, against 74.3 before, with 74% of prompt tokens cached both times. With
   6 characters everything already fitted in the cache, so the gain is for bigger casts.
-  Details in agent-playground's README; raw runs in `~/bench-archive/2026-12-03-playground/`.
+  Raw runs and per-step tables: `evals/results/2026-12-03/playground-seasons/`.
+- **Raw writing speed with more slots** (`llama-batched-bench`, before the replay): four
+  sequences write 54 tok/s together against 41 for two. The replay above shows what is
+  left of that once the cache is shared. Results: `evals/results/2026-12-03/speed/`.
+- **`gemma+`** (agent-playground's Gemma seat that thinks before votes): thinking with a
+  strict JSON schema gave valid replies with the thinking kept apart, at about 10 s more
+  per decision. The length caps (`maxLength`) cost no writing speed.
+  `evals/results/2026-12-04/gemma-plus/`.
 
 ### Adding or changing a model
 

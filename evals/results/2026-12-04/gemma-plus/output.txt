@@ -1,0 +1,67 @@
+# Output of livecheck.py, 2026-12-04 02:23 EST, as kept in the session transcript.
+# The session printed only the last 60 lines, so the first of the four ballots is missing.
+{"status":"ok"}
+flint-40b-a2.5b unloaded False None
+gemma-4-26b-a4b unloaded False None
+qwen3.6-35b-a3b unloaded False None
+Fri Dec  4 02:23:06 AM EST 2026
+  },
+  {
+   "seconds": 28.6,
+   "finish": "stop",
+   "valid": true,
+   "completion_tokens": 401,
+   "reasoning_chars": 993,
+   "content_has_think_tags": false,
+   "content": "{\n  \"private\": \"Ezra is acting super weird with that speech, and giving the reward to Dez makes them a huge target or a huge threat. If I'm going to make a move, I want to target someone who's already"
+  },
+  {
+   "seconds": 29.0,
+   "finish": "stop",
+   "valid": true,
+   "completion_tokens": 410,
+   "reasoning_chars": 981,
+   "content_has_think_tags": false,
+   "content": "{\n  \"private\": \"Lupe is the target everyone is too afraid to name, but she's a shark and the jury will respect her. If I can't control the shark, I need to make sure I'm not the one she eats first. Ba"
+  },
+  {
+   "seconds": 29.1,
+   "finish": "stop",
+   "valid": true,
+   "completion_tokens": 407,
+   "reasoning_chars": 996,
+   "content_has_think_tags": false,
+   "content": "{\n  \"private\": \"The big names are the ones to watch, but the ones who play it too safe or hide in the shadows are the ones who'll sneak up on me at the end. Dez is a shark, and Lupe is a legend, but t"
+  }
+ ],
+ "caps": [
+  {
+   "label": "uncapped",
+   "seconds": 29.7,
+   "tok_s": 24.2,
+   "tokens": 401,
+   "finish": "stop"
+  },
+  {
+   "label": "capped",
+   "seconds": 16.0,
+   "tok_s": 24.3,
+   "tokens": 385,
+   "finish": "stop"
+  },
+  {
+   "label": "uncapped",
+   "seconds": 27.8,
+   "tok_s": 24.3,
+   "tokens": 364,
+   "finish": "stop"
+  },
+  {
+   "label": "capped",
+   "seconds": 16.6,
+   "tok_s": 24.2,
+   "tokens": 398,
+   "finish": "stop"
+  }
+ ]
+}
