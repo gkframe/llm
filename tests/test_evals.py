@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "evals"))
 
 import blind  # noqa: E402
+import capture_playground  # noqa: E402
+import replay  # noqa: E402
 import run  # noqa: E402
 import score  # noqa: E402
 
@@ -131,6 +133,51 @@ class Blinding(unittest.TestCase):
                 self.assertIn(f"### {lab}", packet)
         finally:
             shutil.rmtree(tmp)
+
+
+class Replay(unittest.TestCase):
+    def test_waves(self):
+        # a batch of three sent at once, then a chain of two, then a pair
+        recs = [{"n": 1, "start": 0.0, "end": 0.2}, {"n": 2, "start": 0.01, "end": 0.21},
+                {"n": 3, "start": 0.02, "end": 0.22}, {"n": 4, "start": 0.23, "end": 0.43},
+                {"n": 5, "start": 0.44, "end": 0.64}, {"n": 6, "start": 0.65, "end": 0.85},
+                {"n": 7, "start": 0.65, "end": 0.86}]
+        got = [[r["n"] for r in w] for w in replay.waves(reversed(recs))]
+        self.assertEqual(got, [[1, 2, 3], [4], [5], [6, 7]])
+
+    def test_body_matches_the_playground(self):
+        b = replay.body({"system": "S", "prompt": "P"}, 160)
+        self.assertEqual([m["role"] for m in b["messages"]], ["system", "user"])
+        self.assertEqual(b["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertEqual(b["thinking_budget_tokens"], 0)
+        self.assertTrue(b["ignore_eos"])
+        self.assertEqual(b["max_tokens"], 160)
+        self.assertNotIn("response_format", b)
+
+    def test_summarise(self):
+        rows = [{"wave": 0, "wide": True, "prompt_n": 300, "cache_n": 100, "read_s": 1.0,
+                 "predicted_n": 160, "write_s": 8.0, "seconds": 9.0},
+                {"wave": 1, "wide": False, "prompt_n": 100, "cache_n": 500, "read_s": 0.5,
+                 "predicted_n": 160, "write_s": 10.0, "seconds": 10.5}]
+        s = replay.summarise(rows)
+        self.assertEqual(s["cached_share"], 0.6)
+        self.assertEqual(s["cached_share_wide"], 0.25)
+        self.assertEqual(s["write_tok_s_mean"], 18.0)
+
+    def test_long_fake_fills_schema(self):
+        schema = {"type": "object", "properties": {
+            "private": {"type": "string"},
+            "vote": {"type": "string", "enum": ["Ada", "Bo"]},
+            "trust": {"type": "object", "properties": {"Ada": {"type": "integer",
+                                                               "minimum": 1, "maximum": 5}}},
+            "journal": {"type": "string"},
+            "lessons": {"type": "array", "items": {"type": "string"}}}}
+        out = capture_playground.long_fake(schema)
+        self.assertIn(out["vote"], ["Ada", "Bo"])
+        self.assertTrue(1 <= out["trust"]["Ada"] <= 5)
+        self.assertEqual(len(out["lessons"]), 3)
+        # a journal is several times as long as a private thought
+        self.assertGreater(len(out["journal"].split()), 2 * len(out["private"].split()))
 
 
 if __name__ == "__main__":
