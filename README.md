@@ -274,6 +274,10 @@ the runs above passed every option explicitly, as their `serve` fields show.
   strict JSON schema gave valid replies with the thinking kept apart, at about 10 s more
   per decision. The length caps (`maxLength`) cost no writing speed.
   `evals/results/2026-12-04/gemma-plus/`.
+- **Length caps on every field** (agent-playground `1c889ef`, whose local reply budgets
+  now follow the caps): a whole Gemma Werewolf game, 147 calls, none failed or cut off;
+  the longest reply of each kind used at most a third of its budget.
+  `evals/results/2026-12-04/caps-werewolf/`.
 
 ### Adding or changing a model
 
