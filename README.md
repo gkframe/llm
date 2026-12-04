@@ -33,6 +33,12 @@ script.
   bandwidth, so expect some effect on them while it runs. It hasn't been measured with
   players online yet.
 - **After the 04:30 reboot** the container starts with no model loaded.
+- **Prompt cache.** Each slot keeps its last prompt, and up to 8 GiB more go to RAM
+  (`--cache-ram`, the default), so a caller whose prompt starts like an earlier one has
+  that start served from the cache instead of read again. These models can restart only
+  from a context checkpoint, and `ctx-checkpoints = 2` keeps each cached prompt to about
+  0.5 GB, so a whole 12-player game's characters fit
+  ([tuning](#prompt-cache-tuning-2026-12-04)).
 
 ## Models
 
@@ -212,6 +218,48 @@ they diverged by up to 1.7 points, so read those two columns as rough.
   hard.
 - **Facts and reasoning.** The fact questions and the two-trains problem were right in both
   samples, and every formatting check and all 12 playground replies passed.
+
+### Prompt cache tuning (2026-12-04)
+
+The agent-playground sends a 12-player Outlast day as about 400 calls of 5,000 tokens or
+more, most of them in batches of 3 to 12 characters at once. Each character's prompt only
+grows at the end, so most of it could come from the cache. With 12 characters cycling
+through 2 slots, it mostly didn't: each cached prompt carried up to 32 context checkpoints
+(about 250 MB each for Gemma's sliding-window layers), so entries were 0.9–3.3 GB, the
+8 GiB cache held only a few characters, and they evicted each other.
+
+Measured by replaying one synthetic 12-player `full` day against a throwaway Gemma
+container with the options under test: `evals/replay.py` and the capture made with
+`evals/capture_playground.py outlast-new --fake-long` (from agent-playground 1bda56f,
+seed cast, random-word replies at real reply lengths). Waves 20–50 were replayed (late camp,
+the immunity challenge and the secret huddles: 151 calls), with fixed 160-token replies.
+The figures per call are for waves 29–50 (132 calls), after the cache had warmed. Nobody
+was on the game servers. Raw results: `evals/results/2026-12-04/replay/`.
+
+| | 32 checkpoints (before) | 4 | **2 (now)** | 2, 3 slots | 2, 4 slots |
+| --- | --- | --- | --- | --- | --- |
+| Replay, wall time | 36.3 min | 31.5 min | **22.5 min** | 21.7 min | 21.0 min |
+| Prompt tokens from the cache | 26% | 46% | **78%** | 79% | 79% |
+| Reading, per call | 11.8 s | 9.3 s | **4.6 s** | 6.3 s | 8.3 s |
+| Writing 160 tokens, per call | 12.1 s | 10.9 s | **9.4 s** | 12.7 s | 16.4 s |
+| Writing speed, per slot | 14.5 tok/s | 15.9 | **17.7** | 13.3 | 10.8 |
+| Cache entries evicted (mean size) | 114 (953 MiB) | 81 (884 MiB) | 4 (511 MiB) | 0 | 0 |
+
+- **Two checkpoints** cut the replay by 38%. The one that matters is about 516 tokens
+  before the end of the prompt: the status and instruction at the end change on every
+  call, so the next call can resume from there. One checkpoint would keep only the newer
+  one, 4 tokens before the end, which no later call can use. Less reading also stalls the
+  other slot's writing less, so writing got faster too.
+- **More slots** (with `kv-unified`, so a request can still use 32k of the shared 64k)
+  gained only 4–6% more: each call gets slower as decoding is shared. Four slots would
+  also let four late-season prompts of 14k or more plus a chat fill the shared pool. So
+  `parallel` stays 2.
+- **Not changed:** `cache-ram` (all 12 characters fit at 2 checkpoints), `batch-size`
+  (512 instead of 2048 replayed in 23.0 minutes against 22.5, the same), `ubatch-size`
+  (1024 reads 11% faster in llama-bench, but moves the near-end checkpoint to ~1,028
+  tokens before the end, so every cache hit would re-read ~500 more tokens).
+- Chat is affected only when a conversation is edited far back: fewer checkpoints mean
+  more of it is read again.
 
 ### Adding or changing a model
 
