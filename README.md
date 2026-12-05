@@ -405,6 +405,9 @@ The `minerva` repo's README rules apply. In addition:
 - **Don't load a second large model beside the live one.** Use `bin/dev` (0.8B model) to
   test changes. Benchmark a large model only while the live one is unloaded, and never
   while players are on a game server without asking.
+- **Hold the 04:30 reboot for long runs.** A benchmark, replay or eval that may still be
+  running at 04:30 runs under `reboot-hold run --max 8h --reason "what it is" -- <command>`
+  (at most 24 h). The hold ends when the command exits. See the minerva README, "Daily reboot".
 - **Model files are data:** never commit them. They live in `/srv/llm/data/models`
   (owned by deploy) and arrive only through `models.list` and `deploy llm`.
 - **Prompts can be private.** Don't turn on prompt logging (`--log-prompts-dir`,
