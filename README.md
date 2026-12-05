@@ -263,6 +263,13 @@ the runs above passed every option explicitly, as their `serve` fields show.
   tokens before the end, so every cache hit would re-read ~500 more tokens).
 - Chat is affected only when a conversation is edited far back: fewer checkpoints mean
   more of it is read again.
+- **A whole live season doesn't fit** (2026-12-04, `evals/results/2026-12-04/gemma-plus-season/`).
+  The replay was day 1. In a real 12-player season, prompts grew from 4,400 tokens on
+  day 1 to 8,300 by day 9, and cache entries were 680–770 MiB, so about 11 fit in 8 GiB.
+  The steps that ask all 12 players at once, plus up to 9 jurors, made the server evict
+  437 entries over the season. 64% of prompt tokens came from the cache, against the
+  replay's 78%. A larger `cache-ram` (about 16 GiB) is the candidate fix. Replay a
+  late-season capture with jurors before changing it.
 - **In a real game:** a whole 6-Gemma season on the live server took 72.6 minutes with
   2 checkpoints, against 74.3 before, with 74% of prompt tokens cached both times. With
   6 characters everything already fitted in the cache, so the gain is for bigger casts.
