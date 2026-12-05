@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Install the OpenCode release pinned in agent/opencode.lock for local-agent, as gavin.
+# No sudo, no deploy: it only writes under ~/.local.
+#
+#   bin/install-agent            download, verify, unpack, link
+#   bin/install-agent --lock F --prefix D   (for tests)
+#
+# The binary goes to <prefix>/opt/opencode-<version>/opencode, and <prefix>/bin gets
+# opencode and local-agent links (local-agent points into this working copy). A version
+# already unpacked is only re-linked. Old versions are left for the user to delete.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+
+lock=agent/opencode.lock prefix=$HOME/.local
+while (( $# )); do
+  case $1 in
+    --lock) lock=$2; shift ;;
+    --prefix) prefix=$2; shift ;;
+    *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  esac
+  shift
+done
+
+say() { echo "install-agent: $*"; }
+read -r version bytes sum url < <(grep -v '^#' "$lock" | grep -v '^[[:space:]]*$' | head -1)
+dir=$prefix/opt/opencode-$version
+mkdir -p "$prefix/bin" "$prefix/opt"
+
+if [[ -x $dir/opencode ]]; then
+  say "opencode $version already unpacked"
+else
+  tmp=$(mktemp -d "$prefix/opt/.opencode-$version.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  say "downloading opencode $version ($(( bytes / 1024**2 )) MiB)"
+  curl -fsSL --retry 3 -o "$tmp/release.tar.gz" "$url"
+  if [[ $(stat -c %s "$tmp/release.tar.gz") != "$bytes" ]]; then
+    say "downloaded $(stat -c %s "$tmp/release.tar.gz") bytes, expected $bytes" >&2; exit 1
+  fi
+  if [[ $(sha256sum "$tmp/release.tar.gz" | cut -c1-64) != "$sum" ]]; then
+    say "wrong checksum" >&2; exit 1
+  fi
+  mkdir "$tmp/x"
+  tar -xzf "$tmp/release.tar.gz" -C "$tmp/x" --no-same-owner opencode
+  chmod 755 "$tmp/x/opencode"
+  mv "$tmp/x" "$dir"
+  say "opencode $version verified and unpacked in $dir"
+fi
+ln -sfn "$dir/opencode" "$prefix/bin/opencode"
+ln -sfn "$PWD/bin/local-agent" "$prefix/bin/local-agent"
+say "linked $prefix/bin/opencode and $prefix/bin/local-agent"
+"$prefix/bin/opencode" --version >/dev/null
+say "ok; start with: local-agent shell, then local-agent run \"...\" or local-agent"

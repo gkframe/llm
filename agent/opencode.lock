@@ -1,0 +1,5 @@
+# The OpenCode release bin/install-agent installs, one line:
+#   version  bytes  sha256  url
+# From the GitHub release's asset list (digest field). Update: pick a release, fill in the
+# four fields, bin/test, then bin/install-agent and try it with `local-agent shell`.
+2.4.5 133365866 51a439e5522d4dd05c2ac8e97cf3cfddeffdc3d4116f644acb901741d940fdff https://github.com/anomalyco/opencode/releases/download/v2.4.5/opencode-linux-x64.tar.gz

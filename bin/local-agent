@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""local-agent: OpenCode on Minerva's local models, inside a bubblewrap sandbox.
+
+  local-agent [--model M] [DIR]              the TUI, in the git repo containing DIR (default: here)
+  local-agent run [--model M] [-C DIR] TEXT  one prompt, non-interactive; the answer goes to stdout
+  local-agent shell [-C DIR] [COMMAND...]    bash (or COMMAND) in the same sandbox, to check what it can reach
+  local-agent finance [--model M]            the TUI for categorizing transactions (Firefly gate)
+
+M is a model name from models.ini (default gemma-4-26b-a4b); add #nothink to skip thinking.
+--llm HOST:PORT forwards to another server instead of 127.0.0.1:8741 (tests, dev instance).
+
+The sandbox has no network: the only way out is a socket forwarded to llama-server (and, in
+finance mode, to the Firefly gate). The filesystem is read-only except the repo, OpenCode's
+own data folders and a private /tmp. /srv, /run (docker, tailscale, D-Bus, Claude's sockets),
+/var/log and credentials (~/.ssh, ~/.config/gh, ~/.claude, ...) are hidden. sudo can't work
+(no_new_privs). Finance sessions keep their transcripts apart, in ~/.local/share/local-agent/
+finance, which Claude sessions must never read; the finance repo is read-only to them.
+"""
+import argparse
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+HOME = Path.home()
+LLM = "127.0.0.1:8741"
+DEFAULT_MODEL = "gemma-4-26b-a4b"
+RUN_IN = "/run/local-agent"          # the per-session folder, as the sandbox sees it
+FINANCE_REPO = Path(os.environ.get("LOCAL_AGENT_FINANCE_REPO", HOME / "src/finance"))
+FINANCE_HOME = HOME / ".local/share/local-agent/finance"   # finance sessions' XDG data/state/cache
+SECRETS = HOME / ".config/local-agent"                     # the Firefly token: never in the sandbox
+
+# Hidden from every session. Folders become empty tmpfs, files /dev/null. Missing ones are skipped.
+HIDDEN = [
+    "/srv", "/run", "/var/log", "/mnt", "/media",
+    "~/.ssh", "~/.gnupg", "~/.config/gh", "~/.claude", "~/.claude.json", "~/.docker",
+    "~/.netrc", "~/.git-credentials", "~/.config/git/credentials", "~/.bash_history",
+    "~/.python_history", "~/.lesshst", "~/.local/share/claude", "~/.cache/claude",
+    "~/.config/local-agent", "~/.local/share/local-agent",
+]
+
+
+def expand(p):
+    return Path(os.path.expanduser(p))
+
+
+def opencode_bin():
+    found = shutil.which("opencode", path=f"{HOME}/.local/bin:{os.environ.get('PATH', '')}")
+    if not found:
+        sys.exit("local-agent: opencode is not installed; run bin/install-agent")
+    return str(Path(found).resolve())
+
+
+def git_root(path):
+    """(toplevel, git common dir) of the repo containing path, or exit."""
+    def git(*args):
+        r = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else None
+    top = git("rev-parse", "--show-toplevel")
+    if not top:
+        sys.exit(f"local-agent: {path} is not in a git repo (the agent works in one, so you can review its commits)")
+    common = Path(path, git("rev-parse", "--git-common-dir")).resolve()
+    return Path(top).resolve(), common
+
+
+def check_workdir(top):
+    if top == HOME or HOME not in top.parents:
+        sys.exit(f"local-agent: {top} is not a repo under {HOME}")
+
+
+def config(model, finance=False):
+    """OpenCode's config for this session: agent/opencode.json, with the model and instructions filled in."""
+    cfg = json.loads((REPO / "agent/opencode.json").read_text())
+    name, _, variant = model.partition("#")
+    if name not in cfg["providers"]["minerva"]["models"]:
+        sys.exit(f"local-agent: unknown model {name!r}; one of: {', '.join(cfg['providers']['minerva']['models'])}")
+    cfg["model"] = f"minerva/{model}"
+    # Titles come from the same model (asking another would unload this one), without thinking.
+    cfg.setdefault("agents", {})["title"] = {"model": f"minerva/{name}#nothink"}
+    cfg["instructions"] = [str(REPO / "agent/AGENTS.md")]
+    if finance:
+        cfg["instructions"].append(str(FINANCE_REPO / "tools/ff-gate/AGENTS.md"))
+    return cfg
+
+
+def sandbox_argv(*, workdir, writable, command, env, finance=False, home=HOME, hidden=HIDDEN,
+                 exists=os.path.exists, isdir=os.path.isdir):
+    """The bwrap command line. Pure, so the tests can check it."""
+    a = ["bwrap", "--die-with-parent", "--unshare-net", "--unshare-pid", "--unshare-ipc",
+         "--unshare-uts", "--unshare-cgroup-try", "--ro-bind", "/", "/",
+         "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
+    for p in hidden:
+        p = str(p).replace("~", str(home), 1) if str(p).startswith("~") else str(p)
+        if finance and p == str(home / ".local/share/local-agent"):
+            continue  # finance sessions write their own transcripts there (bound below)
+        if not exists(p):
+            continue
+        if isdir(p):
+            a += ["--tmpfs", p]
+        else:
+            a += ["--ro-bind", "/dev/null", p]
+    for src, dst in writable:
+        a += ["--bind", str(src), str(dst)]
+    a += ["--chdir", str(workdir), "--clearenv"]
+    for k, v in env.items():
+        a += ["--setenv", k, v]
+    return a + ["--"] + command
+
+
+def session_env(model_cfg, finance):
+    env = {
+        "HOME": str(HOME), "USER": os.environ.get("USER", "gavin"), "LOGNAME": os.environ.get("USER", "gavin"),
+        "PATH": f"{HOME}/.local/bin:/usr/local/bin:/usr/bin:/bin",
+        "SHELL": "/bin/bash", "LANG": os.environ.get("LANG", "C.UTF-8"),
+        "TERM": os.environ.get("TERM", "xterm-256color"), "COLORTERM": os.environ.get("COLORTERM", ""),
+        "XDG_RUNTIME_DIR": RUN_IN,
+        "OPENCODE_CONFIG_CONTENT": json.dumps(model_cfg),
+        "OPENCODE_DISABLE_CLAUDE_CODE": "1",       # don't load CLAUDE.md: the READMEs would fill the context
+        "OPENCODE_DISABLE_PROJECT_CONFIG": "1",    # a repo can't change the agent's config
+        "OPENCODE_DISABLE_MODELS_FETCH": "1",
+        "OPENCODE_DISABLE_FREE_MODELS": "1",
+        "OPENCODE_DISABLE_AUTOUPDATE": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+    }
+    if finance:
+        env.update(XDG_DATA_HOME=str(FINANCE_HOME / "data"), XDG_STATE_HOME=str(FINANCE_HOME / "state"),
+                   XDG_CACHE_HOME=str(FINANCE_HOME / "cache"), FF_GATE_SOCKET=f"{RUN_IN}/ff.sock",
+                   PATH=f"{FINANCE_REPO}/bin:" + env["PATH"])
+    return env
+
+
+def inner(command):
+    """Start the in-sandbox end of the llama-server forward, then exec the command."""
+    fwd = f"socat TCP-LISTEN:8741,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:{RUN_IN}/llm.sock"
+    return ["/bin/sh", "-c", f'{fwd} & i=0; while [ $i -lt 50 ] && ! grep -qi ":2225 " /proc/net/tcp; do sleep 0.02; i=$((i+1)); done; exec "$@"', "sh", *command]
+
+
+def wait_for(path, proc, what):
+    for _ in range(200):
+        if os.path.exists(path):
+            return
+        if proc.poll() is not None:
+            sys.exit(f"local-agent: {what} exited before it was ready")
+        time.sleep(0.025)
+    sys.exit(f"local-agent: {what} did not start")
+
+
+def _exit_on(signum, frame):
+    raise SystemExit(128 + signum)  # so the finally block stops the helpers and removes the run folder
+
+
+def main(argv=None):
+    signal.signal(signal.SIGTERM, _exit_on)
+    signal.signal(signal.SIGHUP, _exit_on)
+    p = argparse.ArgumentParser(prog="local-agent", add_help=False)
+    p.add_argument("-h", "--help", action="store_true")
+    p.add_argument("--model", default=os.environ.get("LOCAL_AGENT_MODEL", DEFAULT_MODEL))
+    p.add_argument("--llm", default=LLM, help="HOST:PORT of the OpenAI-compatible server")
+    p.add_argument("-C", dest="chdir")
+    p.add_argument("words", nargs="*")
+    args = p.parse_intermixed_args(argv)
+    if args.help:
+        print(__doc__.strip())
+        return 0
+    words = list(args.words)
+    mode = words.pop(0) if words and words[0] in ("run", "shell", "finance") else "tui"
+
+    finance = mode == "finance"
+    if finance:
+        if words:
+            sys.exit("local-agent finance takes no arguments")
+        FINANCE_HOME.mkdir(parents=True, exist_ok=True)
+        workdir = FINANCE_HOME / "work"
+        writable = []
+    else:
+        target = Path(args.chdir or (words.pop(0) if mode == "tui" and words else ".")).resolve()
+        top, common = git_root(target)
+        check_workdir(top)
+        workdir = target if target != top and top in target.parents else top
+        writable = [(top, top)]
+        if top not in common.parents and common != top / ".git":
+            writable.append((common, common))  # a worktree: its commits go to the main repo's .git
+    if mode == "run" and not words:
+        sys.exit("local-agent run: give the prompt")
+
+    data = [FINANCE_HOME / d for d in ("data", "state", "cache", "work")] if finance else \
+           [HOME / ".local/share/opencode", HOME / ".local/state/opencode", HOME / ".cache/opencode"]
+    for d in data:
+        d.mkdir(parents=True, exist_ok=True)
+        writable.append((d, d))
+
+    base = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
+    run = Path(tempfile.mkdtemp(prefix="local-agent-", dir=base))
+    writable.append((run, RUN_IN))
+    helpers = []
+    try:
+        helpers.append(subprocess.Popen(
+            ["socat", f"UNIX-LISTEN:{run}/llm.sock,fork,mode=600", f"TCP:{args.llm}"], stderr=subprocess.DEVNULL))
+        wait_for(run / "llm.sock", helpers[-1], "the llama-server forward (socat)")
+        if finance:
+            gate = FINANCE_REPO / "bin/ff-gate"
+            if not gate.exists():
+                sys.exit(f"local-agent: {gate} is missing")
+            helpers.append(subprocess.Popen([str(gate), "--socket", str(run / "ff.sock")]))
+            wait_for(run / "ff.sock", helpers[-1], "the Firefly gate")
+
+        oc = opencode_bin()
+        if mode == "shell":
+            command = ["/bin/bash", "-c", " ".join(words)] if words else ["/bin/bash", "-i"]
+        elif mode == "run":
+            command = [oc, "run", "--standalone", "--archived", " ".join(words)]
+        else:
+            command = [oc, "--standalone"]
+        argv = sandbox_argv(workdir=workdir, writable=writable, command=inner(command),
+                            env=session_env(config(args.model, finance), finance), finance=finance)
+        child = subprocess.Popen(argv)
+        while True:
+            try:
+                return child.wait()
+            except KeyboardInterrupt:
+                pass  # ^C is the TUI's (it reaches the child too); keep waiting for it
+    finally:
+        for h in helpers:
+            h.terminate()
+        for h in helpers:
+            try:
+                h.wait(5)
+            except subprocess.TimeoutExpired:
+                h.kill()
+        shutil.rmtree(run, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

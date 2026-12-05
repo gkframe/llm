@@ -1,0 +1,59 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "update": "disable",
+  "share": "disabled",
+  "automations": false,
+  "warming": false,
+  "websearch": false,
+  "lsp": false,
+  "formatter": false,
+  "model": "minerva/gemma-4-26b-a4b",
+  "providers": {
+    "minerva": {
+      "name": "Minerva llama-server",
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8741/v1",
+        "timeout": false
+      },
+      "compatibility": {
+        "reasoningField": "reasoning_content",
+        "maxTokensField": "max_tokens"
+      },
+      "models": {
+        "gemma-4-26b-a4b": {
+          "name": "Gemma 4 26B-A4B",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"chat_template_kwargs": {"enable_thinking": false}}}]
+        },
+        "qwen3.6-35b-a3b": {
+          "name": "Qwen3.6 35B-A3B",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"chat_template_kwargs": {"enable_thinking": false}}}]
+        },
+        "flint-40b-a2.5b": {
+          "name": "Flint 40B-A2.5B",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"thinking_budget_tokens": 0}}]
+        }
+      }
+    }
+  },
+  "policies": [
+    {"action": "provider.use", "resource": "*", "effect": "deny"},
+    {"action": "provider.use", "resource": "minerva", "effect": "allow"}
+  ],
+  "agents": {
+    "title": {"request": {"body": {"chat_template_kwargs": {"enable_thinking": false}, "thinking_budget_tokens": 0}}}
+  },
+  "permissions": [
+    {"action": "webfetch", "resource": "*", "effect": "deny"},
+    {"action": "websearch", "resource": "*", "effect": "deny"},
+    {"action": "browser", "resource": "*", "effect": "deny"},
+    {"action": "execute", "resource": "*", "effect": "deny"},
+    {"action": "opencode_*", "resource": "*", "effect": "deny"}
+  ]
+}
