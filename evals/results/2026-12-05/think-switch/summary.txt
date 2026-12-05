@@ -1,0 +1,52 @@
+== old: 138 calls, wall 20.8 min, cached 68%, errors 0
+  other->other  111 calls  cached  76%  under half cached  21  read   3.4 s  call  14.8 s
+  other->think   11 calls  cached  19%  under half cached   9  read   9.1 s  call  38.4 s
+  think->other   12 calls  cached  31%  under half cached   8  read   7.7 s  call  21.1 s
+  think->think    2 calls  cached  90%  under half cached   0  read   2.1 s  call  36.8 s
+  think calls: 14, reasoning chars mean 1058; non-think calls with any reasoning: 0/124
+  reading total 592 s, calls total 2455 s
+== new: 138 calls, wall 20.0 min, cached 73%, errors 0
+  other->other  111 calls  cached  75%  under half cached  22  read   3.5 s  call  15.1 s
+  other->think   11 calls  cached  39%  under half cached   7  read   6.9 s  call  34.7 s
+  think->other   12 calls  cached  78%  under half cached   1  read   2.9 s  call  14.4 s
+  think->think    2 calls  cached  92%  under half cached   0  read   1.7 s  call  28.0 s
+  think calls: 14, reasoning chars mean 1047; non-think calls with any reasoning: 0/124
+  reading total 523 s, calls total 2350 s
+
+330 calls on 55 records, wall 67 min, errors 0: []
+old: reasoning present 0/165; reply tokens beyond the content's own: mean 7.4, min 5, max 12; content not starting with '{': 0; finish ['stop']
+new: reasoning present 0/165; reply tokens beyond the content's own: mean 10.0, min 9, max 16; content not starting with '{': 0; finish ['stop']
+greedy  words per reply: old   93.1  new   93.2  (n=55; paired diff mean +0.1, sd 14.1)
+seed0   words per reply: old   94.8  new   93.7  (n=55; paired diff mean -1.0, sd 15.7)
+seed1   words per reply: old   95.1  new   92.0  (n=55; paired diff mean -3.1, sd 14.7)
+greedy, old vs new: identical replies 0/55, text similarity mean 0.31, median 0.29
+sampled text similarity: same code, seed0 vs seed1 0.24; old vs new code, same seed 0.24
+same seed, identical replies old vs new: 0/110
+picks: same choice old vs new 15/45 (greedy 4/15)
+words per reply by step (all labels):
+  asides                       old   76.4  new   73.9  n=30
+  camp                         old   72.2  new   73.9  n=30
+  council                      old  109.1  new  108.9  n=15
+  journals                     old  189.0  new  188.9  n=30
+  reward                       old   39.7  new   37.1  n=30
+  task:ol_council.json.gz         old  110.7  new  112.7  n=3
+  task:ol_huddle.json.gz          old  111.3  new  101.7  n=3
+  task:ol_journal.json.gz         old  215.3  new  206.3  n=3
+  task:ww_day_talk_wolf.json.gz   old   86.3  new   97.3  n=3
+  task:ww_wolf_kill.json.gz       old   81.7  new   67.7  n=3
+  vote                         old   52.9  new   49.3  n=15
+
+old: picks, same choice seed0 vs seed1 7/15
+new: picks, same choice seed0 vs seed1 7/15
+picks, same choice old vs new at the same seed 11/30
+old: words 15704, distinct 1550, think/thinking/thought 42, '<|' 0, 'channel' 1
+new: words 15480, distinct 1506, think/thinking/thought 41, '<|' 0, 'channel' 0
+largest word-count differences (old, new): [('she', 97, 58), ('he', 83, 44), ('to', 584, 621), ('we', 162, 125), ("i'm", 90, 123), ('need', 213, 241), ('s', 31, 5), ("don't", 63, 37), ("she's", 112, 134), ("they're", 14, 35), ('but', 257, 278), ('play', 18, 38), ('all', 74, 55), ('so', 57, 40), ('threat', 57, 74)]
+words per field:
+  game         old   74.1  new   75.3  n=18/18
+  go_to        old    3.0  new    3.0  n=8/8
+  impression   old   20.7  new   21.4  n=33/33
+  journal      old  150.9  new  149.4  n=33/33
+  private      old   38.5  new   37.6  n=132/132
+  say          old   40.0  new   39.2  n=84/84
+  whisper      old   34.0  new   27.0  n=3/3
