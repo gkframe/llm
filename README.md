@@ -372,7 +372,7 @@ sessions"). Set up 2026-12-05. Which model works best as an agent hasn't been me
 | `local-agent [DIR]` | The TUI, in the git repo containing DIR (default: the current folder) |
 | `local-agent run [-C DIR] "prompt"` | One prompt, no questions; the answer goes to stdout |
 | `local-agent shell [-C DIR] [COMMAND]` | bash, or COMMAND, in the same sandbox, to see what it can reach |
-| `local-agent finance` | The finance TUI, with the Firefly gate |
+| `local-agent finance` | The finance TUI, with the Firefly gate (the user only, never a Claude session) |
 | `--model NAME[#nothink]` | Another model from `models.ini` (default `gemma-4-26b-a4b`). `#nothink` skips thinking |
 
 - **Sandbox** (bubblewrap): there is no network. The only way out is a socket forwarded to
@@ -465,3 +465,7 @@ The `minerva` repo's README rules apply. In addition:
   verbose logs) or read other services' requests out of logs.
 - Ask before adding an API key, opening the port beyond localhost, or making a model load
   at startup.
+- **Never run `local-agent finance`**, and never read `~/.local/share/local-agent/` or
+  `~/.config/local-agent/`: a local model sees financial rows there (finance README, "Local
+  model sessions"). Testing `local-agent` itself is fine with `--llm` pointed at a stub or
+  the dev instance, and `local-agent shell` for the sandbox.

@@ -5,6 +5,7 @@
   local-agent run [--model M] [-C DIR] TEXT  one prompt, non-interactive; the answer goes to stdout
   local-agent shell [-C DIR] [COMMAND...]    bash (or COMMAND) in the same sandbox, to check what it can reach
   local-agent finance [--model M]            the TUI for categorizing transactions (Firefly gate)
+  local-agent finance shell [COMMAND...]     bash in the finance sandbox, to check it
 
 M is a model name from models.ini (default gemma-4-26b-a4b); add #nothink to skip thinking.
 --llm HOST:PORT forwards to another server instead of 127.0.0.1:8741 (tests, dev instance).
@@ -172,8 +173,11 @@ def main(argv=None):
     mode = words.pop(0) if words and words[0] in ("run", "shell", "finance") else "tui"
 
     finance = mode == "finance"
+    if finance and words and words[0] == "shell":
+        mode = "shell"
+        words.pop(0)
     if finance:
-        if words:
+        if words and mode != "shell":
             sys.exit("local-agent finance takes no arguments")
         FINANCE_HOME.mkdir(parents=True, exist_ok=True)
         workdir = FINANCE_HOME / "work"
