@@ -1,0 +1,12 @@
+I have added the `slugify(text)` function to `textutil.py`, added corresponding tests in `tests/test_textutil.py`, verified them with `python3 -m unittest`, and committed the changes to a new branch `local/add-slugify`.
+
+### Changes made:
+- **`textutil.py`**:
+    - Added `import re`.
+    - Implemented `slugify(text)`: converts text to lowercase, replaces non-alphanumeric character sequences with a single hyphen, and strips leading/trailing hyphens.
+- **`tests/test_textutil.py`**:
+    - Added `slugify` to imports.
+    - Added `test_slugify` test case with multiple scenarios.
+- **Git**:
+    - Created and switched to branch `local/add-slugify`.
+    - Committed changes with the message "Add slugify function and tests".

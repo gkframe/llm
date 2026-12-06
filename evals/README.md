@@ -46,6 +46,8 @@ score.py                runs the hidden tests and automatic checks: results/<dat
 blind.py                exports blind packets; unblinds judgments: results/<date>/summary.json
 rubric.md               the judge's criteria and scale
 capture_playground.py   how the playground prompts were captured (see below)
+agent_smoke.py          four tool-calling tasks through `local-agent run --json` (scratch repos
+                        under ~/.cache/local-agent-smoke, hidden checks): results/<date>/local-agent/
 results/<date>/         answers, scores and judgments of each run
 ```
 

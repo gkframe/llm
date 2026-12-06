@@ -1,0 +1,4 @@
+I have fixed the bug in `durations.py` where `parse_duration` was overwriting the `total` instead of accumulating it. I've verified the fix by running the tests, which now pass, and committed the change to the `local/fix-duration-parsing` branch.
+
+**Changes:**
+- Fixed `durations.py`: Changed `total = int(number) * UNITS[unit]` to `total += int(number) * UNITS[unit]` in the `parse_duration` function.

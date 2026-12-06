@@ -373,12 +373,15 @@ reply = json.load(urllib.request.urlopen(req, timeout=300))["choices"][0]["messa
 `local-agent` runs [OpenCode](https://github.com/anomalyco/opencode) on these models, for
 simple code changes and questions about the machine, in a sandbox. The finance mode, for
 categorizing transactions, is described in the finance repo's README ("Local model
-sessions"). Set up 2026-12-05. Which model works best as an agent hasn't been measured yet.
+sessions"). Set up 2026-12-05. Gemma passed all four smoke tasks (a function plus tests, a bug
+fix, a two-file refactor, a question about the server) in 35–153 s each, with no failed tool
+calls (`evals/agent_smoke.py`, `evals/results/2026-12-05/local-agent/`). Qwen3.6 and Flint
+are not measured yet.
 
 | Command | What it does |
 | --- | --- |
 | `local-agent [DIR]` | The TUI, in the git repo containing DIR (default: the current folder) |
-| `local-agent run [-C DIR] "prompt"` | One prompt, no questions; the answer goes to stdout |
+| `local-agent run [-C DIR] [--json] "prompt"` | One prompt, no questions; the answer goes to stdout (`--json`: OpenCode's event stream, with every tool call and its result) |
 | `local-agent shell [-C DIR] [COMMAND]` | bash, or COMMAND, in the same sandbox, to see what it can reach |
 | `local-agent finance` | The finance TUI, with the Firefly gate (the user only, never a Claude session) |
 | `--model NAME[#nothink]` | Another model from `models.ini` (default `gemma-4-26b-a4b`). `#nothink` skips thinking |

@@ -3,6 +3,7 @@
 
   local-agent [--model M] [DIR]              the TUI, in the git repo containing DIR (default: here)
   local-agent run [--model M] [-C DIR] TEXT  one prompt, non-interactive; the answer goes to stdout
+                                             (--json: OpenCode's event stream, one JSON object a line)
   local-agent shell [-C DIR] [COMMAND...]    bash (or COMMAND) in the same sandbox, to check what it can reach
   local-agent finance [--model M]            the TUI for categorizing transactions (Firefly gate)
   local-agent finance shell [COMMAND...]     bash in the finance sandbox, to check it
@@ -164,6 +165,7 @@ def main(argv=None):
     p.add_argument("--model", default=os.environ.get("LOCAL_AGENT_MODEL", DEFAULT_MODEL))
     p.add_argument("--llm", default=LLM, help="HOST:PORT of the OpenAI-compatible server")
     p.add_argument("-C", dest="chdir")
+    p.add_argument("--json", action="store_true", help="run: print OpenCode's JSON event stream")
     p.add_argument("words", nargs="*")
     args = p.parse_intermixed_args(argv)
     if args.help:
@@ -218,7 +220,8 @@ def main(argv=None):
         if mode == "shell":
             command = ["/bin/bash", "-c", " ".join(words)] if words else ["/bin/bash", "-i"]
         elif mode == "run":
-            command = [oc, "run", "--standalone", "--archived", " ".join(words)]
+            command = [oc, "run", "--standalone", "--archived"] + (["--format", "json"] if args.json else []) \
+                + [" ".join(words)]
         else:
             command = [oc, "--standalone"]
         argv = sandbox_argv(workdir=workdir, writable=writable, command=inner(command),

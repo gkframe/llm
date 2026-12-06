@@ -1,0 +1,2 @@
+The server offers `flint-40b-a2.5b`, `gemma-4-26b-a4b`, and `qwen3.6-35b-a3b`.
+The model currently loaded is `gemma-4-26b-a4b`.

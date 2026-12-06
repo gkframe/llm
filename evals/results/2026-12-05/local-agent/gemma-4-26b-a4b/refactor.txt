@@ -1,0 +1,7 @@
+I have refactored the sales tax calculation into a new module and updated the existing files to use it.
+
+1.  **Created `shop/tax.py`**: Implemented `add_tax(amount)` which applies an 8.25% tax and rounds to two decimal places.
+2.  **Updated `shop/prices.py`**: Replaced the inline tax calculation with a call to `add_tax`.
+3.  **Updated `shop/report.py`**: Replaced the inline tax calculation with a call to `add_tax`.
+4.  **Verified**: Ran the existing tests using `python3 -m unittest`, and they passed.
+5.  **Committed**: Created a new branch `local/refactor-tax` and committed the changes.
