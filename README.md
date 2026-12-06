@@ -373,10 +373,11 @@ reply = json.load(urllib.request.urlopen(req, timeout=300))["choices"][0]["messa
 `local-agent` runs [OpenCode](https://github.com/anomalyco/opencode) on these models, for
 simple code changes and questions about the machine, in a sandbox. The finance mode, for
 categorizing transactions, is described in the finance repo's README ("Local model
-sessions"). Set up 2026-12-05. Gemma passed all four smoke tasks (a function plus tests, a bug
-fix, a two-file refactor, a question about the server) in 35–153 s each, with no failed tool
-calls (`evals/agent_smoke.py`, `evals/results/2026-12-05/local-agent/`). Qwen3.6 and Flint
-are not measured yet.
+sessions"). Set up 2026-12-05. All three models passed all four smoke tasks (a function plus
+tests, a bug fix, a two-file refactor, a question about the server) with no failed tool calls,
+in 355–411 s for the four (`evals/agent_smoke.py`; `evals/results/2026-12-05/local-agent/`
+for Gemma, `2026-12-06/local-agent/` for Qwen3.6 and Flint). Gemma stays the default: none
+clearly won, and it is the model the playground and chat keep loaded.
 
 | Command | What it does |
 | --- | --- |

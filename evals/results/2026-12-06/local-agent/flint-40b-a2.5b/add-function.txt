@@ -1,0 +1,6 @@
+Done. Summary of changes on branch `local/add-slugify`:
+
+- **`textutil.py`**: added `slugify(text)` — lowercases the text, replaces every run of characters that aren't ASCII letters/digits with a single hyphen, and strips leading/trailing hyphens.
+- **`tests/test_textutil.py`**: added 4 tests covering basic slugging (`"Hello, World!"` → `"hello-world"`), run collapsing (`"foo   bar__--baz"` → `"foo-bar-baz"`), edge stripping (`"--Hello World--"  ` → `"hello-world"`), and lowercasing/digit handling (`"Hello WORLD 42"` → `"hello-world-42"`).
+
+All 6 tests pass via `python3 -m unittest`, and the work is committed.

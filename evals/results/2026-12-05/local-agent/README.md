@@ -27,4 +27,4 @@ server. Raw event streams, final answers and `results.jsonl` are in `gemma-4-26b
 - OpenCode reported 0 reasoning tokens. llama-server may not report them separately, so
   whether Gemma thought here isn't visible in this data.
 
-Not yet run: Qwen3.6 and Flint, which wait until the playground's season has ended.
+Qwen3.6 and Flint ran the same tasks on 2026-12-06: `../../2026-12-06/local-agent/`.

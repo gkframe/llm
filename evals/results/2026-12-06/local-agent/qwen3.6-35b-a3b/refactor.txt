@@ -1,0 +1,7 @@
+Done. Here's the summary:
+
+- **Created `shop/tax.py`** — defines `add_tax(amount)` which applies the 8.25% tax rate and returns the result rounded to cents. Also exposes `TAX_RATE = 0.0825` for reuse/testing.
+- **Updated `shop/prices.py`** — `line_total` now delegates to `add_tax(price * quantity)`.
+- **Updated `shop/report.py`** — `receipt` now calls `add_tax(subtotal)` instead of inline `round(... * 1.0825, 2)`.
+- **Tests pass** (both `test_line_total` and `test_receipt` return identical results).
+- Committed on branch `local/extract-tax-function`.

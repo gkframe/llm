@@ -1,0 +1,3 @@
+**Done.** The bug was in `durations.py` line 13: `total = ...` should have been `total += ...`. It was overwriting the accumulator on each loop iteration instead of adding to it, so combined durations like `"1h30m"` only returned the last segment's value.
+
+Committed as `local/fix-parse-duration`.

@@ -1,0 +1,1 @@
+The server offers 3 models: **flint-40b-a2.5b**, **gemma-4-26b-a4b**, and **qwen3.6-35b-a3b**. Only **qwen3.6-35b-a3b** is currently loaded — the other two are unloaded.

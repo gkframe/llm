@@ -1,0 +1,6 @@
+All done:
+
+- **Added `slugify(text)`** to `textutil.py` — lowercases the text, replaces non-alphanumeric runs with a single hyphen, and strips leading/trailing hyphens.
+- **Added 5 test cases** in `tests/test_textutil.py` covering basic usage, multiple spaces, special chars, leading/trailing hyphens, and already-clean input.
+- All **7 tests pass**.
+- Committed on branch `local/slugify`.

@@ -1,0 +1,11 @@
+Done. Summary:
+
+**Bug:** In `durations.py`, the loop that sums duration parts used assignment (`total = int(number) * UNITS[unit]`) instead of accumulation (`total += ...`). Since the variable was overwritten on each iteration, combined durations like `"1h30m"` only used the last part, returning `1800` instead of `5400`.
+
+**Fix:** Changed the line to `total += int(number) * UNITS[unit]`.
+
+**Result:** `python3 -m unittest` — all 3 tests pass (`OK`).
+
+**Commit:** `a60a597` on branch `local/fix-duration-parse`.
+
+(Note: `__pycache__/` directories were created during the test run and left untracked — feel free to add a `.gitignore` if you want those ignored.)

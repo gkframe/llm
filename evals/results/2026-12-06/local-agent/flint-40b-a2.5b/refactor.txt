@@ -1,0 +1,18 @@
+Done. Summary of changes on branch `local/shop-add-tax`:
+
+- **Created `shop/tax.py`** with the shared helper:
+  ```python
+  TAX_RATE = 1.0825
+
+  def add_tax(amount):
+      """Amount with 8.25% sales tax, rounded to cents."""
+      return round(amount * TAX_RATE, 2)
+  ```
+- **`shop/prices.py`**: `line_total` now calls `add_tax(price * quantity)` instead of computing the rate inline.
+- **`shop/report.py`**: `receipt` now calls `add_tax(subtotal)` instead of computing the rate inline.
+
+Behaviour is unchanged — the same subtotal (line amount or receipt sum) is multiplied by 1.0825 and rounded to 2 decimal places.
+
+Verification: `python3 -m unittest` ran the 2 shop tests, both passing.
+
+Committed as `1631918 Move sales tax into shared add_tax function` on the new `local/shop-add-tax` branch (not pushed, per your workflow).
