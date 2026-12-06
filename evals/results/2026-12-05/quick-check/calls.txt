@@ -1,0 +1,21 @@
+quick-gplus: 491 calls, models gemma+
+
+step: kind                         calls   sec  wait    in  cached  read  out  cli
+reward: private,effort                15  33.8  28.4  2473      0%   22%  413     
+reward: private,give_to,say            3   5.7        2724     89%   21%  107     
+camp: camp move                       45  13.9  11.3  3398     46%   39%   97     
+camp: private talk                    98  10.8        3679     81%   21%  157     
+immunity: private,effort              11  37.7  37.8  4742     40%   24%  451     
+asides: huddle pick                   45  16.7  13.3  5746     63%   40%  113     
+asides: private talk                  84  12.8        5940     87%   20%  167     
+council: open floor                  123  19.0  11.9  7184     78%   30%  192     
+vote: private,vote                    15  32.1  26.8  7771     80%   17%  421     
+vote: private,say                      3   6.1        8105     94%   29%  101     
+journals: journal                     12  32.3  20.5  7992     81%   20%  394     
+journals: juror journal                6  26.3  61.2  6338     60%   23%  304     
+vote: private,idol,say                 1  17.8        7785     93%   10%  379     
+finale: private,say                   12   9.2        4261     67%   38%  136     
+finale: private,to,say                 6  11.9        4026     41%   45%  155     
+jury_vote: private,vote,reason         6  24.7   8.7  4841     83%   15%  390     
+jury_vote: diary,lessons,opinions      6  30.2  31.2  5235     84%   10%  443     
+all                                  491  17.0   9.5  5439     75%   26%  194     

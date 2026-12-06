@@ -1,0 +1,3 @@
+reboot held: quick-check-224657 until Sun 01:46 or until the command exits (quick 6-player gemma+ check (agent-playground phase A))
+done quick-gplus {'calls': 491, 'cost': 0.0, 'fallbacks': 0, 'failed': 0, 'tokens_in': 2670459, 'tokens_cached': 1992939, 'tokens_out': 95092}
+reboot hold quick-check-224657 released
