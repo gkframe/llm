@@ -270,6 +270,14 @@ the runs above passed every option explicitly, as their `serve` fields show.
   437 entries over the season. 64% of prompt tokens came from the cache, against the
   replay's 78%. A larger `cache-ram` (about 16 GiB) is the candidate fix. Replay a
   late-season capture with jurors before changing it.
+- **A larger `cache-ram` made no difference** (2026-12-05, `evals/results/2026-12-05/late-cache/`).
+  Days 5–8 of a synthetic 12-player season with jurors (863 calls) replayed in 118.9
+  minutes with 8 GiB and 119.0 with 12 GiB, 80% of prompt tokens cached both times; 12 GiB
+  evicted 43 entries instead of 53 and used 3.7 GiB more RAM. `cache-ram` stays 8192. The
+  live season's lower share (64%) more likely came from `gemma+` seats keeping two cache
+  entries each, one with the thinking switch and one without, which agent-playground no
+  longer does (`evals/results/2026-12-05/think-switch/`). Look again after a real season
+  if evictions are still high.
 - **In a real game:** a whole 6-Gemma season on the live server took 72.6 minutes with
   2 checkpoints, against 74.3 before, with 74% of prompt tokens cached both times. With
   6 characters everything already fitted in the cache, so the gain is for bigger casts.

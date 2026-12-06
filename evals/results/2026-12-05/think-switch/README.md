@@ -18,7 +18,7 @@ old code (3a56384, saved here as `llm_3a56384.py`) and the new. A spy on `urlope
 the body sent and the raw reply. Each part starts its own throwaway container with the
 live image and Gemma options (`evals/replay.py`'s `serve()`), with the live server's
 models unloaded, no game running and nobody on the game servers. The prompts come from
-`../late-cache/late.jsonl` (a synthetic 12-player `full` season, random-word replies at
+`../late-cache/late.jsonl.gz` (a synthetic 12-player `full` season, random-word replies at
 real lengths), plus the real playground tasks in `evals/tasks/playground/`. `run.sh` is the
 sequence that ran; `summary.txt` is the output of `analyse.py` and `lexical.py`. The large
 results were gzipped afterwards.
