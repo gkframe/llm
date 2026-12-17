@@ -306,6 +306,16 @@ the runs above passed every option explicitly, as their `serve` fields show.
    (`pre_apply = bin/fetch-models`), which can take half an hour. If the download or the
    checksum fails, nothing changes.
 
+### On trial (2026-12-17)
+
+Three models from labs not yet at the agent-playground table, to see whether they can play:
+`glm-4.7-flash` (Z.ai GLM-4.7-Flash 30B-A3B, Q4_K_M, 17.1 GiB), `gpt-oss-20b` (OpenAI,
+21B-A3.6B, native MXFP4, 11.3 GiB) and `nemotron-3.5-lightning` (NVIDIA Nemotron 3.5
+Lightning 30B-A3B, Q4_K_S, 21.6 GiB). Measured with llama-bench, the 6 playground eval
+tasks and one 6-player Werewolf game each against Gemma; results in
+`evals/results/2026-12-17/`. gpt-oss ignores `enable_thinking`: its switch is
+`chat_template_kwargs: {"reasoning_effort": "low"}`.
+
 ### Candidates not yet added
 
 Researched 2026-11-21 and left for later by the user's choice. Figures are vendor-reported

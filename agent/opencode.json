@@ -38,6 +38,24 @@
           "capabilities": {"tools": true, "reasoning": {"supported": true}},
           "limit": {"context": 32768, "output": 8192},
           "variants": [{"id": "nothink", "body": {"thinking_budget_tokens": 0}}]
+        },
+        "glm-4.7-flash": {
+          "name": "GLM-4.7-Flash (trial)",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"chat_template_kwargs": {"enable_thinking": false}}}]
+        },
+        "gpt-oss-20b": {
+          "name": "gpt-oss-20b (trial)",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"chat_template_kwargs": {"reasoning_effort": "low"}}}]
+        },
+        "nemotron-3.5-lightning": {
+          "name": "Nemotron 3.5 Lightning (trial)",
+          "capabilities": {"tools": true, "reasoning": {"supported": true}},
+          "limit": {"context": 32768, "output": 8192},
+          "variants": [{"id": "nothink", "body": {"chat_template_kwargs": {"enable_thinking": false}}}]
         }
       }
     }
