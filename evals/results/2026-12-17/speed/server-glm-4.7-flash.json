@@ -1,0 +1,48 @@
+{
+ "model": "glm-4.7-flash",
+ "cold_s": 8.5,
+ "mem_loaded_gb": 22.0,
+ "code": {
+  "seconds": 22.4,
+  "tok_s": 27.5,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 0
+ },
+ "prose": {
+  "seconds": 22.4,
+  "tok_s": 27.5,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 0
+ },
+ "two_at_once_tok_s": [
+  18.9,
+  18.7
+ ],
+ "json_schema_400": [
+  {
+   "valid": true,
+   "tokens": 123
+  },
+  {
+   "valid": true,
+   "tokens": 76
+  },
+  {
+   "valid": true,
+   "tokens": 92
+  },
+  {
+   "valid": false,
+   "tokens": 400
+  }
+ ],
+ "bat_ball": {
+  "seconds": 48.4,
+  "reasoning_chars": 3206,
+  "right": true,
+  "answer": "ine the terms:\n    $$2x + $1.00 = $1.10$$\n5.  Subtract $1.00 from the total:\n    $$2x = $0.10$$\n6.  Divide by 2:\n    $$x = $0.05$$\n\nSo, the ball costs **$0.05** (5 cents), and the bat costs **$1.05**."
+ },
+ "mem_peak_gb": 22.3
+}

@@ -313,8 +313,20 @@ Three models from labs not yet at the agent-playground table, to see whether the
 21B-A3.6B, native MXFP4, 11.3 GiB) and `nemotron-3.5-lightning` (NVIDIA Nemotron 3.5
 Lightning 30B-A3B, Q4_K_S, 21.6 GiB). Measured with llama-bench, the 6 playground eval
 tasks and one 6-player Werewolf game each against Gemma; results in
-`evals/results/2026-12-17/`. gpt-oss ignores `enable_thinking`: its switch is
-`chat_template_kwargs: {"reasoning_effort": "low"}`.
+`evals/results/2026-12-17/README.md`. gpt-oss ignores `enable_thinking`: its switch is
+`chat_template_kwargs: {"reasoning_effort": "low"}`, or `thinking_budget_tokens: 0`.
+
+- **GLM-4.7-Flash:** the most dramatic voices, but it thinks in half its replies although
+  told not to (2 of 12 playground tasks cut off), loses track of who said what, and reads
+  5x slower than the others at 16k context. 22 GB loaded.
+- **gpt-oss-20b:** the fastest reader (639 tok/s; 422 at 16k) and the least memory
+  (13.9 GB), every reply valid, but passive and vague in play, and one spoken line leaked
+  its chat-format tokens.
+- **Nemotron 3.5 Lightning:** every reply valid and the most specific, fastest at long
+  context, but its game looped on one accusation, ran over the word limits, and its seer
+  voted out a player it had cleared. 23.2 GB loaded.
+- Every Werewolf game, Gemma's included, was a wolf win, so one game each shows style, not
+  strength. None played as coherently as Gemma.
 
 ### Candidates not yet added
 

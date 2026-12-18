@@ -1,0 +1,48 @@
+{
+ "model": "gpt-oss-20b",
+ "cold_s": 3.5,
+ "mem_loaded_gb": 13.9,
+ "code": {
+  "seconds": 22.2,
+  "tok_s": 27.5,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 2113
+ },
+ "prose": {
+  "seconds": 22.2,
+  "tok_s": 27.4,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 883
+ },
+ "two_at_once_tok_s": [
+  18.6,
+  18.6
+ ],
+ "json_schema_400": [
+  {
+   "valid": false,
+   "tokens": 400
+  },
+  {
+   "valid": false,
+   "tokens": 400
+  },
+  {
+   "valid": false,
+   "tokens": 400
+  },
+  {
+   "valid": false,
+   "tokens": 400
+  }
+ ],
+ "bat_ball": {
+  "seconds": 13.7,
+  "reasoning_chars": 718,
+  "right": true,
+  "answer": "he total cost is \\$1.10, so\n\n\\[\nb + (b+1.00) = 1.10 \\\\\n2b + 1.00 = 1.10\n\\]\n\nSubtract \\$1.00 from both sides:\n\n\\[\n2b = 0.10\n\\]\n\nDivide by 2:\n\n\\[\nb = 0.05\n\\]\n\n\\[\n\\boxed{\\text{The ball costs } \\$0.05}\n\\]"
+ },
+ "mem_peak_gb": 14.1
+}

@@ -1,0 +1,67 @@
+reboot held: llm-183723 until Fri 00:37 or until the command exits (llm trial benchmarks 2026-12-17)
+
+nobody online
+18:37:24 llama-bench glm-4.7-flash
+18:42:06 server glm-4.7-flash
+18:45:00 playground tasks glm-4.7-flash
+glm-4.7-flash: 12 to run, 0 already recorded
+[1/12] ol_council #0: 64.9s, stop, 147 tokens, 13.1 tok/s
+[2/12] ol_huddle #0: 166.9s, stop, 999 tokens, 7.0 tok/s
+[3/12] ol_journal #0: 224.3s, length, 2048 tokens, 10.8 tok/s
+[4/12] ww_day_talk_wolf #0: 23.9s, stop, 126 tokens, 12.5 tok/s
+[5/12] ww_vote #0: 55.7s, stop, 687 tokens, 12.4 tok/s
+[6/12] ww_wolf_kill #0: 168.7s, length, 2048 tokens, 13.0 tok/s
+[7/12] ol_council #1: 11.1s, stop, 142 tokens, 13.3 tok/s
+[8/12] ol_huddle #1: 10.1s, stop, 141 tokens, 14.4 tok/s
+[9/12] ol_journal #1: 77.7s, stop, 991 tokens, 12.8 tok/s
+[10/12] ww_day_talk_wolf #1: 7.9s, stop, 111 tokens, 14.5 tok/s
+[11/12] ww_vote #1: 85.2s, stop, 1654 tokens, 19.5 tok/s
+[12/12] ww_wolf_kill #1: 6.9s, stop, 105 tokens, 15.5 tok/s
+glm-4.7-flash: finished, 0 failed
+18:53:02 werewolf glm
+done ww-glm {'calls': 162, 'cost': 0.0, 'fallbacks': 0, 'failed': 0, 'tokens_in': 511238, 'tokens_cached': 444710, 'tokens_out': 23425}
+nobody online
+19:16:17 llama-bench gpt-oss-20b
+19:18:02 server gpt-oss-20b
+19:20:40 playground tasks gpt-oss-20b
+gpt-oss-20b: 12 to run, 0 already recorded
+[1/12] ol_council #0: 28.1s, stop, 141 tokens, 16.5 tok/s
+[2/12] ol_huddle #0: 41.8s, stop, 166 tokens, 6.6 tok/s
+[3/12] ol_journal #0: 110.3s, stop, 1202 tokens, 12.3 tok/s
+[4/12] ww_day_talk_wolf #0: 13.9s, stop, 127 tokens, 16.4 tok/s
+[5/12] ww_vote #0: 4.9s, stop, 77 tokens, 16.3 tok/s
+[6/12] ww_wolf_kill #0: 14.1s, stop, 141 tokens, 16.3 tok/s
+[7/12] ol_council #1: 8.1s, stop, 128 tokens, 16.2 tok/s
+[8/12] ol_huddle #1: 8.5s, stop, 133 tokens, 16.3 tok/s
+[9/12] ol_journal #1: 75.2s, stop, 1082 tokens, 17.3 tok/s
+[10/12] ww_day_talk_wolf #1: 6.2s, stop, 96 tokens, 16.2 tok/s
+[11/12] ww_vote #1: 5.3s, stop, 84 tokens, 16.2 tok/s
+[12/12] ww_wolf_kill #1: 8.3s, stop, 130 tokens, 16.1 tok/s
+gpt-oss-20b: finished, 0 failed
+19:23:27 werewolf gptoss
+done ww-gptoss {'calls': 147, 'cost': 0.0, 'fallbacks': 0, 'failed': 0, 'tokens_in': 435911, 'tokens_cached': 319821, 'tokens_out': 20637}
+nobody online
+19:37:31 llama-bench nemotron-3.5-lightning
+19:39:31 server nemotron-3.5-lightning
+19:41:51 playground tasks nemotron-3.5-lightning
+nemotron-3.5-lightning: 12 to run, 0 already recorded
+[1/12] ol_council #0: 53.4s, stop, 244 tokens, 8.4 tok/s
+[2/12] ol_huddle #0: 32.3s, stop, 141 tokens, 11.8 tok/s
+[3/12] ol_journal #0: 46.8s, stop, 414 tokens, 13.1 tok/s
+[4/12] ww_day_talk_wolf #0: 20.4s, stop, 220 tokens, 17.4 tok/s
+[5/12] ww_vote #0: 12.8s, stop, 104 tokens, 8.2 tok/s
+[6/12] ww_wolf_kill #0: 12.6s, stop, 97 tokens, 16.9 tok/s
+[7/12] ol_council #1: 12.4s, stop, 207 tokens, 17.0 tok/s
+[8/12] ol_huddle #1: 6.9s, stop, 116 tokens, 17.4 tok/s
+[9/12] ol_journal #1: 33.3s, stop, 626 tokens, 18.9 tok/s
+[10/12] ww_day_talk_wolf #1: 11.2s, stop, 192 tokens, 17.4 tok/s
+[11/12] ww_vote #1: 7.5s, stop, 128 tokens, 17.4 tok/s
+[12/12] ww_wolf_kill #1: 6.8s, stop, 115 tokens, 17.3 tok/s
+nemotron-3.5-lightning: finished, 0 failed
+19:44:03 werewolf nemotron
+done ww-nemotron {'calls': 90, 'cost': 0.0, 'fallbacks': 0, 'failed': 0, 'tokens_in': 234630, 'tokens_cached': 169761, 'tokens_out': 17493}
+19:55:32 werewolf gemma
+done ww-gemma {'calls': 147, 'cost': 0.0, 'fallbacks': 0, 'failed': 0, 'tokens_in': 438470, 'tokens_cached': 321089, 'tokens_out': 20482}
+
+20:11:19 all done
+reboot hold llm-183723 released

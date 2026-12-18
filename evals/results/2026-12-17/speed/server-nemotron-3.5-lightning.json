@@ -1,0 +1,48 @@
+{
+ "model": "nemotron-3.5-lightning",
+ "cold_s": 6.4,
+ "mem_loaded_gb": 23.2,
+ "code": {
+  "seconds": 23.6,
+  "tok_s": 26.0,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 0
+ },
+ "prose": {
+  "seconds": 23.5,
+  "tok_s": 26.0,
+  "tokens": 600,
+  "finish": "length",
+  "reasoning_chars": 0
+ },
+ "two_at_once_tok_s": [
+  17.8,
+  17.8
+ ],
+ "json_schema_400": [
+  {
+   "valid": true,
+   "tokens": 121
+  },
+  {
+   "valid": true,
+   "tokens": 113
+  },
+  {
+   "valid": true,
+   "tokens": 137
+  },
+  {
+   "valid": true,
+   "tokens": 90
+  }
+ ],
+ "bat_ball": {
+  "seconds": 27.7,
+  "reasoning_chars": 1375,
+  "right": true,
+  "answer": "ts. But if the ball were 10\u00a2, the bat would be $1.10, and the total would be $1.20 \u2014 not $1.10. The constraint that the bat costs *exactly* $1.00 more than the ball forces the ball to be much cheaper."
+ },
+ "mem_peak_gb": 23.2
+}
