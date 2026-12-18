@@ -24,9 +24,9 @@ script.
   starts a child process for the model named in the request, and forwards to it. With
   `--models-max 1`, asking for the other model unloads the first.
 - **Sleeping.** After `--sleep-idle-seconds 900` without requests the model is unloaded
-  and its memory (about 24 GB for Qwen, 24.5 GB for Flint, 17 GB for Gemma) goes back to the
-  machine. The next request reloads it, which takes a few seconds while the file is still in the page
-  cache and longer after a reboot. `/health`, `/props`, `/models` and `/metrics` don't
+  and its memory (about 24 GB for Qwen, 24.5 GB for Flint, 17 GB for Gemma, 14 GB for
+  gpt-oss, 23 GB for Nemotron) goes back to the machine. The next request reloads it, which
+  takes a few seconds while the file is still in the page cache and longer after a reboot. `/health`, `/props`, `/models` and `/metrics` don't
   count as requests, so the status page doesn't keep a model awake.
 - **Alongside the games.** Every layer runs on the iGPU, and the container is capped at 4
   CPUs and 4 threads. Generating text still competes with the game servers for memory
@@ -47,6 +47,8 @@ script.
 | `qwen3.6-35b-a3b` | Qwen3.6 35B-A3B, unsloth UD-Q4_K_M | 20.6 GiB | 465 tok/s reading, 23.7 tok/s writing (llama-bench); through the server 22.7 tok/s, or 17 tok/s each with two requests at once; 12.8 s for a cold request from the page cache; ~23 GB of iGPU memory loaded (2026-11-21) |
 | `gemma-4-26b-a4b` | Gemma 4 26B-A4B-it, Google's QAT Q4_0 | 13.4 GiB | 574 tok/s reading, 28.2 tok/s writing (llama-bench); through the server 27.1 tok/s, or 20.3 tok/s each with two requests at once; 10.2 s for a cold request; ~17 GB of iGPU memory loaded (2026-11-26, [details](#gemma-and-qwen-q5-benchmark-2026-11-26)) |
 | `flint-40b-a2.5b` | Recursive Flint 40B-A2.5B, ggml-org Q4_K_M | 21.8 GiB | 466 tok/s reading, 28.3 tok/s writing (llama-bench); through the server 28.0 tok/s, or 22.8 tok/s each with two requests at once; 16.8 s for a cold request; ~24.5 GB of iGPU memory loaded (2026-11-26, [details](#flint-benchmark-2026-11-26)) |
+| `gpt-oss-20b` | OpenAI gpt-oss-20b (21B-A3.6B), ggml-org native MXFP4 | 11.3 GiB | 639 tok/s reading, 28.0 tok/s writing (llama-bench); through the server 27.5 tok/s, or 18.6 tok/s each with two requests at once; 3.5 s for a cold request; ~13.9 GB of iGPU memory loaded (2026-12-17, [details](#trial-of-three-new-labs-2026-12-17)) |
+| `nemotron-3.5-lightning` | NVIDIA Nemotron 3.5 Lightning 30B-A3B, bartowski Q4_K_S | 21.6 GiB | 506 tok/s reading, 25.9 tok/s writing (llama-bench), and the least slowdown at 16k (414 and 24.9); through the server 26.0 tok/s, or 17.8 tok/s each with two requests at once; 6.4 s for a cold request; ~23.2 GB of iGPU memory loaded (2026-12-17, [details](#trial-of-three-new-labs-2026-12-17)) |
 
 All of them are mixture-of-experts models: large in total, but only 2.5–4B parameters work on
 each token, which is what makes them quick on this machine. Memory speed (dual-channel DDR5,
@@ -60,9 +62,11 @@ All the models **think before answering** by default. The thinking comes back in
 `reasoning_content`, separately from `content`. If `max_tokens` is too small the answer can
 be empty because the limit ran out while thinking. For quick jobs, turn thinking off per
 request with `"chat_template_kwargs": {"enable_thinking": false}`. Flint's chat template
-ignores that switch; for Flint send `"thinking_budget_tokens": 0` instead (not tried on the
-other two). The chat page's thinking control uses the template switch, so Flint
-always thinks in chat; its reasoning is short.
+ignores that switch; for Flint send `"thinking_budget_tokens": 0` instead. gpt-oss ignores
+it too: send `"thinking_budget_tokens": 0`, or `"chat_template_kwargs": {"reasoning_effort":
+"low"}` for a little thinking. Sending both switches, as agent-playground does, works for every
+model here. The chat page's thinking control uses the template switch, so Flint and gpt-oss
+always think in chat; their reasoning is short.
 
 ### Flint benchmark (2026-11-26)
 
@@ -306,7 +310,7 @@ the runs above passed every option explicitly, as their `serve` fields show.
    (`pre_apply = bin/fetch-models`), which can take half an hour. If the download or the
    checksum fails, nothing changes.
 
-### On trial (2026-12-17)
+### Trial of three new labs (2026-12-17)
 
 Three models from labs not yet at the agent-playground table, to see whether they can play:
 `glm-4.7-flash` (Z.ai GLM-4.7-Flash 30B-A3B, Q4_K_M, 17.1 GiB), `gpt-oss-20b` (OpenAI,
@@ -327,6 +331,10 @@ tasks and one 6-player Werewolf game each against Gemma; results in
   voted out a player it had cleared. 23.2 GB loaded.
 - Every Werewolf game, Gemma's included, was a wolf win, so one game each shows style, not
   strength. None played as coherently as Gemma.
+
+**Outcome:** gpt-oss-20b and Nemotron kept by the user's choice, and offered in
+agent-playground as `gpt-oss` and `nemotron`; GLM-4.7-Flash removed. Its file stays in
+`/srv/llm/data/models` until deleted by hand (see below).
 
 ### Candidates not yet added
 

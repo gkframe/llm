@@ -7,7 +7,6 @@ live Qwen3.6-35B-A3B-UD-Q4_K_M.gguf 22134528992 ac0e2c1189e055faa36eff361580e79c
 live gemma-4-26B_q4_0-it.gguf 14439363584 3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B_q4_0-it.gguf
 live Flint-Q4_K_M.gguf 23387911136 c3c4d93f9db92627a2fc47ea8fe8c64a094cabd3549db544bcdd2c00e9a9a347 https://huggingface.co/ggml-org/Flint-GGUF/resolve/b6763353f6f47bb4ae94f9f57d2d36906d2e4543/Flint-Q4_K_M.gguf
 dev Qwen3.5-0.8B-Q8_0.gguf 833592096 37ae482d336108d23516fa35e8e0c4126688d81018b87178a18d752a1357814f https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/004fd086eccea9f7cf867aa07ba328773beef81d/Qwen3.5-0.8B-Q8_0.gguf
-# On trial from 2026-12-17 for agent-playground (README: Candidates not yet added)
-live GLM-4.7-Flash-Q4_K_M.gguf 18312339808 29837ed2c0fc5f51981adf8ac8083fcf80743c598381f13e9f06cbad0498b174 https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/0d32489ecb9db6d2a4fc93bd27ef01519f95474d/GLM-4.7-Flash-Q4_K_M.gguf
+# Added 2026-12-17 for agent-playground after a trial (README: Trial of three new labs)
 live gpt-oss-20b-MXFP4.gguf 12109566624 27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901 https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf
 live NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_S.gguf 23199183840 82d6eb30ee69073b2e37311da4b5e65c0040e894aed4a4b2cb95ff990869c752 https://huggingface.co/bartowski/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/resolve/f0eec2267ae843d9eb21ea3926ab0046da0a8628/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_S.gguf
